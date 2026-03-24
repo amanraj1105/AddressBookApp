@@ -1,26 +1,22 @@
 package com.example.addressbookapp.model;
 
-import jakarta.persistence.*;
-
-@Entity
-@Table(name = "address_book")
 public class AddressBook {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
 
+    private Long id;
     private String name;
     private String phone;
 
     public AddressBook() {}
 
-    public AddressBook(String name, String phone) {
+    public AddressBook(Long id, String name, String phone) {
+        this.id = id;
         this.name = name;
         this.phone = phone;
     }
 
     // Getters & Setters
     public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
 
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }

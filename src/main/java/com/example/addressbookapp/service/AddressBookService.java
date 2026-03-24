@@ -2,46 +2,57 @@ package com.example.addressbookapp.service;
 
 import com.example.addressbookapp.dto.AddressBookDTO;
 import com.example.addressbookapp.model.AddressBook;
-import com.example.addressbookapp.repository.AddressBookRepository;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicLong;
 
 @Service
 public class AddressBookService {
 
-    private final AddressBookRepository repo;
+    private final List<AddressBook> list = new ArrayList<>();
+    private final AtomicLong counter = new AtomicLong(1);
 
-    public AddressBookService(AddressBookRepository repo) {
-        this.repo = repo;
-    }
-
+    // GET ALL
     public List<AddressBook> getAll() {
-        return repo.findAll();
+        return list;
     }
 
+    // GET BY ID
     public AddressBook getById(Long id) {
-        return repo.findById(id).orElse(null);
+        return list.stream()
+                .filter(obj -> obj.getId().equals(id))
+                .findFirst()
+                .orElse(null);
     }
 
+    // CREATE
     public AddressBook create(AddressBookDTO dto) {
-        AddressBook obj = new AddressBook(dto.getName(), dto.getPhone());
-        return repo.save(obj);
+        AddressBook obj = new AddressBook(
+                counter.getAndIncrement(),
+                dto.getName(),
+                dto.getPhone()
+        );
+        list.add(obj);
+        return obj;
     }
 
+    // UPDATE
     public AddressBook update(Long id, AddressBookDTO dto) {
-        AddressBook obj = repo.findById(id).orElse(null);
+        AddressBook obj = getById(id);
         if (obj != null) {
             obj.setName(dto.getName());
             obj.setPhone(dto.getPhone());
-            return repo.save(obj);
         }
-        return null;
+        return obj;
     }
 
+    // DELETE
     public boolean delete(Long id) {
-        if (repo.existsById(id)) {
-            repo.deleteById(id);
+        AddressBook obj = getById(id);
+        if (obj != null) {
+            list.remove(obj);
             return true;
         }
         return false;

@@ -12,6 +12,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/addressbook")
 public class AddressBookController {
+
     private final AddressBookService service;
 
     public AddressBookController(AddressBookService service) {
@@ -48,6 +49,7 @@ public class AddressBookController {
                 ResponseEntity.notFound().build();
     }
 
+    // DELETE
     @DeleteMapping("/{id}")
     public ResponseEntity<?> delete(@PathVariable Long id) {
         return service.delete(id) ?
