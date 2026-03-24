@@ -48,7 +48,6 @@ public class AddressBookController {
                 ResponseEntity.notFound().build();
     }
 
-    // DELETE
     @DeleteMapping("/{id}")
     public ResponseEntity<?> delete(@PathVariable Long id) {
         return service.delete(id) ?
