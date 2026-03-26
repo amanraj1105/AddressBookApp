@@ -28,34 +28,28 @@ public class AddressBookController {
 
     // GET BY ID
     @GetMapping("/{id}")
-    public ResponseEntity<?> getById(@PathVariable Long id) {
-        AddressBook obj = service.getById(id);
-        return (obj != null) ?
-                ResponseEntity.ok(obj) :
-                ResponseEntity.notFound().build();
+    public ResponseEntity<AddressBook> getById(@PathVariable Long id) {
+        return ResponseEntity.ok(service.getById(id));
     }
 
     // POST
     @PostMapping
     public ResponseEntity<AddressBook> create(@Valid @RequestBody AddressBookDTO dto) {
-        return ResponseEntity.ok(service.create(dto));
+        AddressBook created = service.create(dto);
+        return ResponseEntity.status(201).body(created); // BEST PRACTICE
     }
 
     // PUT
     @PutMapping("/{id}")
-    public ResponseEntity<?> update(@PathVariable Long id,
-                                    @Valid @RequestBody AddressBookDTO dto) {
-        AddressBook obj = service.update(id, dto);
-        return (obj != null) ?
-                ResponseEntity.ok(obj) :
-                ResponseEntity.notFound().build();
+    public ResponseEntity<AddressBook> update(@PathVariable Long id,
+                                              @Valid @RequestBody AddressBookDTO dto) {
+        return ResponseEntity.ok(service.update(id, dto));
     }
 
     // DELETE
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> delete(@PathVariable Long id) {
-        return service.delete(id) ?
-                ResponseEntity.ok("Deleted Successfully") :
-                ResponseEntity.notFound().build();
+    public ResponseEntity<String> delete(@PathVariable Long id) {
+        service.delete(id);
+        return ResponseEntity.ok("Deleted Successfully");
     }
 }

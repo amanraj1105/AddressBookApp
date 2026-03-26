@@ -1,6 +1,7 @@
 package com.example.addressbookapp.service;
 
 import com.example.addressbookapp.dto.AddressBookDTO;
+import com.example.addressbookapp.exception.AddressBookNotFoundException;
 import com.example.addressbookapp.model.AddressBook;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -26,16 +27,13 @@ public class AddressBookService {
     public AddressBook getById(Long id) {
         log.info("Fetching address book entry with id: {}", id);
 
-        AddressBook result = list.stream()
+        return list.stream()
                 .filter(obj -> obj.getId().equals(id))
                 .findFirst()
-                .orElse(null);
-
-        if (result == null) {
-            log.warn("No address book entry found with id: {}", id);
-        }
-
-        return result;
+                .orElseThrow(() -> {
+                    log.error("No address book entry found with id: {}", id);
+                    return new AddressBookNotFoundException(id);
+                });
     }
 
     // CREATE
@@ -58,33 +56,23 @@ public class AddressBookService {
     public AddressBook update(Long id, AddressBookDTO dto) {
         log.info("Updating address book entry with id: {}", id);
 
-        AddressBook obj = getById(id);
+        AddressBook obj = getById(id); // will throw exception if not found
 
-        if (obj != null) {
-            obj.setName(dto.getName());
-            obj.setPhone(dto.getPhone());
+        obj.setName(dto.getName());
+        obj.setPhone(dto.getPhone());
 
-            log.debug("Updated object: {}", obj);
-        } else {
-            log.warn("Cannot update, no entry found with id: {}", id);
-        }
-
+        log.debug("Updated object: {}", obj);
         return obj;
     }
 
     // DELETE
-    public boolean delete(Long id) {
+    public void delete(Long id) {
         log.info("Deleting address book entry with id: {}", id);
 
-        AddressBook obj = getById(id);
+        AddressBook obj = getById(id); // will throw exception if not found
 
-        if (obj != null) {
-            list.remove(obj);
-            log.debug("Deleted object with id: {}", id);
-            return true;
-        }
+        list.remove(obj);
 
-        log.error("Delete failed, no entry found with id: {}", id);
-        return false;
+        log.debug("Deleted object with id: {}", id);
     }
 }
