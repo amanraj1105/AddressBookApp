@@ -4,6 +4,7 @@ import com.example.addressbookapp.dto.AddressBookDTO;
 import com.example.addressbookapp.model.AddressBook;
 import com.example.addressbookapp.service.AddressBookService;
 
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -36,13 +37,14 @@ public class AddressBookController {
 
     // POST
     @PostMapping
-    public ResponseEntity<AddressBook> create(@RequestBody AddressBookDTO dto) {
+    public ResponseEntity<AddressBook> create(@Valid @RequestBody AddressBookDTO dto) {
         return ResponseEntity.ok(service.create(dto));
     }
 
     // PUT
     @PutMapping("/{id}")
-    public ResponseEntity<?> update(@PathVariable Long id, @RequestBody AddressBookDTO dto) {
+    public ResponseEntity<?> update(@PathVariable Long id,
+                                    @Valid @RequestBody AddressBookDTO dto) {
         AddressBook obj = service.update(id, dto);
         return (obj != null) ?
                 ResponseEntity.ok(obj) :
